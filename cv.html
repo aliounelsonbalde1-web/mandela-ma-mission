@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>CV Pro Builder - Mandela Ma Vision</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jsPDF & html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  min-height:100vh;
+  padding:30px;
+}
+
+.card{
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,.3);
+}
+
+.cv{
+  background:#fff;
+  padding:35px;
+  border-radius:15px;
+  font-size:15px;
+}
+
+.template-1 h2{color:#0f2027;}
+.template-2{background:#f8f9fa;}
+.template-3{border-left:6px solid #0d6efd;}
+
+.section-title{
+  font-weight:bold;
+  margin-top:20px;
+  font-size:18px;
+}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="row g-4">
+ <a href="index.html" class="btn btn-outline-primary w-100 mb-3">
+  ← Retour au Générateur de QR Code
+ </a>
+
+<!-- FORMULAIRE -->
+<div class="col-lg-4">
+<div class="card p-4">
+<h4 class="text-center">📝 Informations du CV</h4>
+
+<input class="form-control mt-2" id="name" placeholder="Nom complet">
+<input class="form-control mt-2" id="job" placeholder="Profession">
+<input class="form-control mt-2" id="email" placeholder="Email">
+<input class="form-control mt-2" id="phone" placeholder="Téléphone">
+
+<textarea class="form-control mt-2" id="skills"
+placeholder="Compétences (ex: HTML, CSS, JavaScript, Communication)"></textarea>
+
+<textarea class="form-control mt-2" id="experience"
+placeholder="Expérience professionnelle"></textarea>
+
+<textarea class="form-control mt-2" id="education"
+placeholder="Formation / Diplômes"></textarea>
+
+<select class="form-select mt-3" id="template">
+<option value="template-1">Modèle Classique</option>
+<option value="template-2">Modèle Moderne</option>
+<option value="template-3">Modèle Élégant</option>
+</select>
+
+<button class="btn btn-primary mt-4 w-100" onclick="submitCV()">
+SOUMETTRE ET VOIR LE RÉSULTAT
+</button>
+
+<button class="btn btn-success mt-2 w-100" onclick="downloadPDF()">
+TÉLÉCHARGER LE CV (PDF)
+</button>
+</div>
+</div>
+
+<!-- CV -->
+<div class="col-lg-8">
+<div id="cvPreview" class="cv hidden template-1" contenteditable="true">
+
+<h2 id="cvName"></h2>
+<p><strong id="cvJob"></strong></p>
+<p id="cvContact"></p>
+
+<div class="section-title">Profil professionnel</div>
+<p id="cvProfile"></p>
+
+<div class="section-title">Compétences</div>
+<ul id="cvSkills"></ul>
+
+<div class="section-title">Expérience</div>
+<p id="cvExperience"></p>
+
+<div class="section-title">Formation</div>
+<p id="cvEducation"></p>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function submitCV(){
+  const name = nameInput();
+  const job = jobInput();
+  const email = emailInput();
+  const phone = phoneInput();
+  const skills = skillsInput();
+  const experience = experienceInput();
+  const education = educationInput();
+  const template = document.getElementById("template").value;
+
+  if(!name || !job){
+    alert("Veuillez remplir le nom et la profession.");
+    return;
+  }
+
+  const cv = document.getElementById("cvPreview");
+  cv.className = "cv " + template;
+  cv.classList.remove("hidden");
+
+  document.getElementById("cvName").innerText = name;
+  document.getElementById("cvJob").innerText = job;
+  document.getElementById("cvContact").innerText = email + " | " + phone;
+
+  document.getElementById("cvProfile").innerText =
+  "Professionnel engagé et orienté résultats, spécialisé en tant que " + job + 
+  ". Doté d’une solide capacité d’analyse, d’un excellent sens de l’organisation et d’une grande rigueur professionnelle, je suis reconnu pour ma capacité à m’adapter rapidement aux environnements dynamiques et exigeants. Passionné par mon domaine, je m’investis pleinement dans chaque mission qui m’est confiée, avec pour objectif constant d’atteindre l’excellence, d’apporter des solutions efficaces et de contribuer activement à la réussite des projets. Autonome tout en appréciant le travail en équipe, je possède de fortes compétences relationnelles, un esprit critique développé et une réelle motivation à évoluer continuellement sur le plan professionnel.";
+
+  const list = document.getElementById("cvSkills");
+  list.innerHTML = "";
+  skills.forEach(s=>{
+    if(s.trim()){
+      const li=document.createElement("li");
+      li.innerText=s.trim();
+      list.appendChild(li);
+    }
+  });
+
+  document.getElementById("cvExperience").innerText = experience;
+  document.getElementById("cvEducation").innerText = education;
+}
+
+function downloadPDF(){
+  const cv = document.getElementById("cvPreview");
+
+  html2canvas(cv, {scale:2}).then(canvas=>{
+    const img = canvas.toDataURL("image/png");
+    const pdf = new jspdf.jsPDF("p","mm","a4");
+    const width = 210;
+    const height = canvas.height * width / canvas.width;
+    pdf.addImage(img,"PNG",0,0,width,height);
+    pdf.save("CV_Mandela_Ma_Vision.pdf");
+  });
+}
+
+/* Helpers */
+const nameInput=()=>document.getElementById("name").value;
+const jobInput=()=>document.getElementById("job").value;
+const emailInput=()=>document.getElementById("email").value;
+const phoneInput=()=>document.getElementById("phone").value;
+const skillsInput=()=>document.getElementById("skills").value.split(",");
+const experienceInput=()=>document.getElementById("experience").value;
+const educationInput=()=>document.getElementById("education").value;
+</script>
+
+</body>
+</html>
